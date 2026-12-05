@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ChangeEvent } from 'react';
-import { assessJobWithClaude } from './services/claudeAssessor';
+import { assessJobWithClaude } from './services/assessor';
 import type { AssessmentResult, MasterCareerDocument } from './types/assessment';
 import { readActiveTabJobContent } from './utils/activeTab';
 import { getClaudeApiKey } from './utils/settings';
@@ -93,6 +93,7 @@ const App = () => {
         readActiveTabJobContent(),
         getClaudeApiKey(),
       ]);
+
       const result = await assessJobWithClaude(careerDoc, jobPage, apiKey);
       setAssessment(result);
     } catch (err) {

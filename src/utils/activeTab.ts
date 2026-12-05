@@ -4,7 +4,7 @@ const RESTRICTED_URL_PREFIXES = ['chrome://', 'chrome-extension://', 'edge://', 
 
 /**
  * Reads the currently active tab in the most recently focused Chrome window
- * and extracts its visible text content using `chrome.scripting.executeScript`.
+ * and extracts the job description from its page using `chrome.scripting.executeScript`.
  */
 export const readActiveTabJobContent = async (): Promise<ExtractedJobPage> => {
   if (typeof chrome === 'undefined' || !chrome.tabs || !chrome.scripting) {
@@ -24,7 +24,32 @@ export const readActiveTabJobContent = async (): Promise<ExtractedJobPage> => {
   const results = await chrome.scripting.executeScript({
     target: { tabId: activeTab.id },
     func: () => {
-      const text = document.body?.innerText ?? '';
+      const descriptionSelectors = [
+        '[data-automation="jobAdDetails"]',
+        '[itemprop="description"]',
+        '[data-testid="job-description"]',
+        '[data-testid="jobDescription"]',
+        '[data-automation="job-description"]',
+        '[data-automation="jobDescription"]',
+        '[id*="job-description"]',
+        '[class*="jobDescription"]',
+        '[data-automation="jobDetailsPage"]',
+      ];
+
+      const description = descriptionSelectors
+        .map((selector) => document.querySelector<HTMLElement>(selector))
+        .find((element) => Boolean(element?.innerText.trim()));
+      const source =
+        description ??
+        document.querySelector<HTMLElement>('main, [role="main"], article') ??
+        document.body;
+      const cleanedSource = source.cloneNode(true) as HTMLElement;
+
+      cleanedSource
+        .querySelectorAll('script, style, noscript, nav, header, footer, button, form, [aria-hidden="true"]')
+        .forEach((element) => element.remove());
+
+      const text = cleanedSource.innerText ?? '';
       return text.replace(/\n{3,}/g, '\n\n').trim();
     },
   });

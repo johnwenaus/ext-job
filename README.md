@@ -5,8 +5,8 @@ A skeleton Chrome Extension (Manifest V3, TypeScript + React + Vite) for assessi
 ## Features (Skeleton)
 
 - **Upload Master Career `.md`**: Upload and persist a comprehensive career markdown file in `chrome.storage.local`.
-- **Assess Active Tab**: Reads the visible text of the most active Chrome tab via `chrome.tabs` and `chrome.scripting`.
-- **Claude Integration Entry Point**: `src/services/claudeAssessor.ts` (`assessJobWithClaude`) provides a typed placeholder ready for future Anthropic Claude API integration.
+- **Assess Active Tab**: Extracts the job description from the most active Chrome tab using job-site description markers where available, with semantic page-content fallbacks.
+- **Claude Integration Entry Point**: `src/services/assessor.ts` (`assessJobWithClaude`) provides a typed placeholder ready for future Anthropic Claude API integration.
 
 ## Setup & Build
 
