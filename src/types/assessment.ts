@@ -24,7 +24,7 @@ export interface ExtractedJobPage {
  * Job-seeker role-alignment assessment returned by Claude.
  */
 export interface AssessmentResult {
-  status: 'completed';
+  status: 'streaming' | 'completed' | 'incomplete';
   summary: string;
   jobTitle: string;
   jobUrl: string;

@@ -7,10 +7,11 @@ import type {
 
 const MODEL = 'claude-haiku-5-5';
 
-export const assessJobWithClaude = async (
+export const assess = async (
   careerDoc: MasterCareerDocument,
   jobPage: ExtractedJobPage,
-  apiKey?: string
+  apiKey?: string,
+  onProgress?: (summary: string) => void
 ): Promise<AssessmentResult> => {
   const normalizedApiKey = apiKey?.trim();
   if (!normalizedApiKey) {
@@ -27,7 +28,7 @@ export const assessJobWithClaude = async (
     apiKey: normalizedApiKey,
     dangerouslyAllowBrowser: true,
   });
-  const response = await client.messages.create({
+  const stream = client.messages.stream({
     model: MODEL,
     max_tokens: 8192,
     output_config: { effort: 'low' },
@@ -53,6 +54,8 @@ export const assessJobWithClaude = async (
       },
     ],
   });
+  stream.on('text', (_delta, snapshot) => onProgress?.(snapshot));
+  const response = await stream.finalMessage();
 
   const summary = response.content
     .filter((block) => block.type === 'text')

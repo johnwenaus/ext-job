@@ -1,6 +1,6 @@
 import ReactMarkdown from 'react-markdown';
 import { useEffect, useRef, useState, type ChangeEvent } from 'react';
-import { assessJobWithClaude } from './services/assessor';
+import { assess } from './services/assessor';
 import type { AssessmentResult, MasterCareerDocument } from './types/assessment';
 import { readActiveTabJobContent } from './utils/activeTab';
 import { getClaudeApiKey } from './utils/settings';
@@ -14,6 +14,7 @@ const App = () => {
 
   const [careerDoc, setCareerDoc] = useState<MasterCareerDocument | null>(null);
   const [isAssessing, setIsAssessing] = useState(false);
+  const [progressMessage, setProgressMessage] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [assessment, setAssessment] = useState<AssessmentResult | null>(null);
 
@@ -103,6 +104,7 @@ const App = () => {
   const handleAssess = async () => {
     setAssessment(null);
     setErrorMessage(null);
+    setProgressMessage('Preparing your assessment...');
     setIsAssessing(true);
 
     try {
@@ -112,24 +114,43 @@ const App = () => {
         return;
       }
 
+      setProgressMessage('Reading the active job posting and loading your career content...');
       const [jobPage, apiKey] = await Promise.all([
         readActiveTabJobContent(),
         getClaudeApiKey(),
       ]);
 
-      const result = await assessJobWithClaude(careerDoc, jobPage, apiKey);
-      await storeSet(STORAGE_KEY_ASSESSMENT, result);
+      setProgressMessage('Asking Claude to compare the role with your career...');
+      const result = await assess(careerDoc, jobPage, apiKey, (summary) => {
+        setProgressMessage('Receiving Claude’s assessment...');
+        setAssessment({
+          status: 'streaming',
+          summary,
+          jobTitle: jobPage.title,
+          jobUrl: jobPage.url,
+        });
+      });
       setAssessment(result);
+      setProgressMessage(null);
+      await storeSet(STORAGE_KEY_ASSESSMENT, result);
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Failed to assess active tab.';
       setErrorMessage(message);
+      setProgressMessage(null);
+      setAssessment((current) =>
+        current?.status === 'streaming' ? { ...current, status: 'incomplete' } : current
+      );
     } finally {
       setIsAssessing(false);
+      setProgressMessage(null);
     }
   };
 
   const handleDownloadAssessment = () => {
     if (!assessment) {
+      return;
+    }
+    if (assessment.status !== 'completed') {
       return;
     }
     if (!assessment.jobUrl) {
@@ -235,23 +256,38 @@ const App = () => {
         </div>
 
         {errorMessage && <div className="error-box">{errorMessage}</div>}
+        {progressMessage && (
+          <div className="progress-status" role="status" aria-live="polite">
+            <span className="progress-spinner" aria-hidden="true" />
+            <span>{progressMessage}</span>
+          </div>
+        )}
 
         {assessment && (
-          <div className="output-box" aria-live="polite">
+          <div
+            className="output-box"
+            aria-live={assessment.status === 'streaming' ? 'off' : 'polite'}
+          >
             <div className="section-label">Assessment Output ({assessment.status})</div>
             {assessment.jobTitle && (
               <div>
                 <strong>Job title:</strong> {assessment.jobTitle}
               </div>
             )}
-            <div className="assessment-summary">
-              <ReactMarkdown>{assessment.summary}</ReactMarkdown>
-            </div>
-            <div className="row">
-              <button type="button" className="btn btn-small" onClick={handleDownloadAssessment}>
-                Download Markdown
-              </button>
-            </div>
+            {assessment.summary ? (
+              <div className="assessment-summary">
+                <ReactMarkdown>{assessment.summary}</ReactMarkdown>
+              </div>
+            ) : (
+              <div className="assessment-summary">Claude is preparing your assessment...</div>
+            )}
+            {assessment.status === 'completed' && (
+              <div className="row">
+                <button type="button" className="btn btn-small" onClick={handleDownloadAssessment}>
+                  Download Markdown
+                </button>
+              </div>
+            )}
           </div>
         )}
       </section>
