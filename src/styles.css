@@ -204,29 +204,34 @@ body {
   gap: 8px;
 }
 
-.output-meta {
-  font-size: 12px;
-  color: var(--text-muted);
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
+.assessment-summary {
+  line-height: 1.45;
 }
 
-.output-meta span {
-  word-break: break-all;
+.assessment-summary > :first-child {
+  margin-top: 0;
 }
 
-.output-preview {
-  margin: 0;
-  padding: 8px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 4px;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size: 11.5px;
-  white-space: pre-wrap;
-  word-break: break-word;
-  max-height: 220px;
-  overflow-y: auto;
-  color: var(--text-muted);
+.assessment-summary > :last-child {
+  margin-bottom: 0;
+}
+
+.assessment-summary h2,
+.assessment-summary h3 {
+  margin: 12px 0 6px;
+  font-size: 14px;
+}
+
+.assessment-summary ul,
+.assessment-summary ol {
+  margin: 4px 0 10px;
+  padding-left: 20px;
+}
+
+.assessment-summary li + li {
+  margin-top: 4px;
+}
+
+.assessment-summary p {
+  margin: 4px 0 8px;
 }

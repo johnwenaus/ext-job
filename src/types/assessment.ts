@@ -14,23 +14,17 @@ export interface MasterCareerDocument {
 export interface ExtractedJobPage {
   tabId: number;
   url: string;
+  /** Job posting heading, not the browser tab's document title. */
   title: string;
   content: string;
   extractedAt: string;
 }
 
 /**
- * Output returned by the job assessor (currently a skeleton placeholder,
- * structured to support future Claude integration).
+ * Job-seeker role-alignment assessment returned by Claude.
  */
 export interface AssessmentResult {
-  status: 'placeholder' | 'completed';
+  status: 'completed';
   summary: string;
   jobTitle: string;
-  jobUrl: string;
-  careerFileName: string;
-  careerCharCount: number;
-  jobCharCount: number;
-  jobContentPreview: string;
-  assessedAt: string;
 }

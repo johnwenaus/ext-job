@@ -4,7 +4,7 @@ const RESTRICTED_URL_PREFIXES = ['chrome://', 'chrome-extension://', 'edge://', 
 
 /**
  * Reads the currently active tab in the most recently focused Chrome window
- * and extracts the job description from its page using `chrome.scripting.executeScript`.
+ * and extracts the job title and description using `chrome.scripting.executeScript`.
  */
 export const readActiveTabJobContent = async (): Promise<ExtractedJobPage> => {
   if (typeof chrome === 'undefined' || !chrome.tabs || !chrome.scripting) {
@@ -24,6 +24,19 @@ export const readActiveTabJobContent = async (): Promise<ExtractedJobPage> => {
   const results = await chrome.scripting.executeScript({
     target: { tabId: activeTab.id },
     func: () => {
+      const titleSelectors = [
+        '[data-automation="job-detail-title"]',
+        '[data-testid="job-title"]',
+        'main h1',
+        '[role="main"] h1',
+        'article h1',
+        'h1',
+      ];
+      const pageTitle = titleSelectors
+        .map((selector) => document.querySelector<HTMLElement>(selector))
+        .find((element) => Boolean(element?.innerText.trim()))
+        ?.innerText.trim();
+
       const descriptionSelectors = [
         '[data-automation="jobAdDetails"]',
         '[itemprop="description"]',
@@ -50,20 +63,34 @@ export const readActiveTabJobContent = async (): Promise<ExtractedJobPage> => {
         .forEach((element) => element.remove());
 
       const text = cleanedSource.innerText ?? '';
-      return text.replace(/\n{3,}/g, '\n\n').trim();
+      return {
+        title: pageTitle || document.title,
+        content: text.replace(/\n{3,}/g, '\n\n').trim(),
+      };
     },
   });
 
-  const extractedText = results[0]?.result;
-  if (typeof extractedText !== 'string' || extractedText.length === 0) {
+  const extraction = results[0]?.result;
+  if (
+    !extraction ||
+    typeof extraction !== 'object' ||
+    !('content' in extraction) ||
+    typeof extraction.content !== 'string' ||
+    extraction.content.length === 0
+  ) {
     throw new Error('Active tab did not return any readable text content.');
   }
+
+  const title =
+    'title' in extraction && typeof extraction.title === 'string' && extraction.title.trim()
+      ? extraction.title.trim()
+      : activeTab.title?.trim() || 'Untitled Tab';
 
   return {
     tabId: activeTab.id,
     url,
-    title: activeTab.title ?? 'Untitled Tab',
-    content: extractedText,
+    title,
+    content: extraction.content,
     extractedAt: new Date().toISOString(),
   };
 };

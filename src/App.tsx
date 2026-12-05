@@ -1,3 +1,4 @@
+import ReactMarkdown from 'react-markdown';
 import { useEffect, useRef, useState, type ChangeEvent } from 'react';
 import { assessJobWithClaude } from './services/assessor';
 import type { AssessmentResult, MasterCareerDocument } from './types/assessment';
@@ -6,6 +7,7 @@ import { getClaudeApiKey } from './utils/settings';
 import { storeGet, storeRemove, storeSet } from './utils/storage';
 
 const STORAGE_KEY_CAREER = 'ja-master-career';
+const STORAGE_KEY_ASSESSMENT = 'ja-latest-assessment';
 
 const App = () => {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -16,14 +18,23 @@ const App = () => {
   const [assessment, setAssessment] = useState<AssessmentResult | null>(null);
 
   useEffect(() => {
-    const loadSavedCareer = async () => {
-      const saved = await storeGet<MasterCareerDocument | null>(STORAGE_KEY_CAREER, null);
-      if (saved) {
-        setCareerDoc(saved);
+    const loadSavedData = async () => {
+      const [savedCareer, savedAssessment] = await Promise.all([
+        storeGet<MasterCareerDocument | null>(STORAGE_KEY_CAREER, null),
+        storeGet<AssessmentResult | null>(STORAGE_KEY_ASSESSMENT, null),
+      ]);
+      if (savedCareer) {
+        setCareerDoc(savedCareer);
+      }
+      if (savedAssessment) {
+        setAssessment(savedAssessment);
       }
     };
 
-    void loadSavedCareer();
+    void loadSavedData().catch((err: unknown) => {
+      const message = err instanceof Error ? err.message : 'Failed to load saved assessment.';
+      setErrorMessage(message);
+    });
   }, []);
 
   const handleUploadClick = () => {
@@ -58,7 +69,9 @@ const App = () => {
       };
 
       await storeSet(STORAGE_KEY_CAREER, nextDoc);
+      await storeRemove(STORAGE_KEY_ASSESSMENT);
       setCareerDoc(nextDoc);
+      setAssessment(null);
       setErrorMessage(null);
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Failed to read uploaded file.';
@@ -67,10 +80,18 @@ const App = () => {
   };
 
   const handleClearCareer = async () => {
-    await storeRemove(STORAGE_KEY_CAREER);
-    setCareerDoc(null);
-    setAssessment(null);
-    setErrorMessage(null);
+    try {
+      await Promise.all([
+        storeRemove(STORAGE_KEY_CAREER),
+        storeRemove(STORAGE_KEY_ASSESSMENT),
+      ]);
+      setCareerDoc(null);
+      setAssessment(null);
+      setErrorMessage(null);
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Failed to clear saved content.';
+      setErrorMessage(message);
+    }
   };
 
   const handleOpenSettings = () => {
@@ -80,26 +101,28 @@ const App = () => {
   };
 
   const handleAssess = async () => {
-    if (!careerDoc) {
-      setErrorMessage('Please upload your master career markdown (.md) file first.');
-      return;
-    }
-
-    setIsAssessing(true);
+    setAssessment(null);
     setErrorMessage(null);
+    setIsAssessing(true);
 
     try {
+      await storeRemove(STORAGE_KEY_ASSESSMENT);
+      if (!careerDoc) {
+        setErrorMessage('Please upload your master career markdown (.md) file first.');
+        return;
+      }
+
       const [jobPage, apiKey] = await Promise.all([
         readActiveTabJobContent(),
         getClaudeApiKey(),
       ]);
 
       const result = await assessJobWithClaude(careerDoc, jobPage, apiKey);
+      await storeSet(STORAGE_KEY_ASSESSMENT, result);
       setAssessment(result);
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Failed to assess active tab.';
       setErrorMessage(message);
-      setAssessment(null);
     } finally {
       setIsAssessing(false);
     }
@@ -156,7 +179,7 @@ const App = () => {
       <section className="card">
         <div className="section-label">2. Assess Active Job Tab</div>
         <p className="helper-text">
-          Reads the job posting from the most active Chrome tab and prepares it for assessment.
+          Sends the job posting and your career document to Anthropic to help you assess how well the role fits you.
         </p>
 
         <div className="row">
@@ -175,21 +198,14 @@ const App = () => {
         {assessment && (
           <div className="output-box" aria-live="polite">
             <div className="section-label">Assessment Output ({assessment.status})</div>
-            <div>{assessment.summary}</div>
-            <div className="output-meta">
-              <span>
-                <strong>Tab:</strong> {assessment.jobTitle}
-              </span>
-              <span>
-                <strong>URL:</strong> {assessment.jobUrl}
-              </span>
-              <span>
-                <strong>Inputs:</strong> {assessment.careerFileName} (
-                {assessment.careerCharCount.toLocaleString()} chars) vs. Job Page (
-                {assessment.jobCharCount.toLocaleString()} chars)
-              </span>
+            {assessment.jobTitle && (
+              <div>
+                <strong>Job title:</strong> {assessment.jobTitle}
+              </div>
+            )}
+            <div className="assessment-summary">
+              <ReactMarkdown>{assessment.summary}</ReactMarkdown>
             </div>
-            <pre className="output-preview">{assessment.jobContentPreview}</pre>
           </div>
         )}
       </section>
