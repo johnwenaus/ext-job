@@ -1,10 +1,10 @@
-import ReactMarkdown from 'react-markdown';
-import { useEffect, useRef, useState, type ChangeEvent } from 'react';
-import { assess } from './services/assessor';
+import { lazy, Suspense, useEffect, useRef, useState, type ChangeEvent } from 'react';
 import type { AssessmentResult, MasterCareerDocument } from './types/assessment';
 import { readActiveTabJobContent } from './utils/activeTab';
 import { getClaudeApiKey } from './utils/settings';
 import { storeGet, storeRemove, storeSet } from './utils/storage';
+
+const ReactMarkdown = lazy(() => import('react-markdown'));
 
 const STORAGE_KEY_CAREER = 'ja-master-career';
 const STORAGE_KEY_ASSESSMENT = 'ja-latest-assessment';
@@ -120,7 +120,8 @@ const App = () => {
         getClaudeApiKey(),
       ]);
 
-      setProgressMessage('Asking Claude to compare the role with your career...');
+      setProgressMessage('Asking Claude to compare the role with your master career content...');
+      const { assess } = await import('./services/assessor');
       const result = await assess(careerDoc, jobPage, apiKey, (summary) => {
         setProgressMessage('Receiving Claude’s assessment...');
         setAssessment({
@@ -276,7 +277,9 @@ const App = () => {
             )}
             {assessment.summary ? (
               <div className="assessment-summary">
-                <ReactMarkdown>{assessment.summary}</ReactMarkdown>
+                <Suspense fallback={null}>
+                  <ReactMarkdown>{assessment.summary}</ReactMarkdown>
+                </Suspense>
               </div>
             ) : (
               <div className="assessment-summary">Claude is preparing your assessment...</div>

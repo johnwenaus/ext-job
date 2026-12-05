@@ -1,5 +1,6 @@
 import { readFile, rmdir, unlink, writeFile } from 'fs/promises';
-import { join, resolve } from 'path';
+import { join } from 'path';
+import { fileURLToPath } from 'node:url';
 
 import react from '@vitejs/plugin-react';
 import { defineConfig, type Plugin } from 'vite';
@@ -51,12 +52,12 @@ export default defineConfig({
     modulePreload: false,
     rollupOptions: {
       input: {
-        popup: resolve(__dirname, 'src/index.html'),
-        options: resolve(__dirname, 'src/options.html'),
+        popup: fileURLToPath(new URL('./src/index.html', import.meta.url)),
+        options: fileURLToPath(new URL('./src/options.html', import.meta.url)),
       },
       output: {
         entryFileNames: '[name].js',
-        chunkFileNames: '[name].js',
+        chunkFileNames: 'chunk-[name].js',
         assetFileNames: (assetInfo) => {
           const firstName = assetInfo.names?.[0] ?? '';
           if (firstName.endsWith('.css')) {
