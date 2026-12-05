@@ -29,7 +29,7 @@ export const assessJobWithClaude = async (
   });
   const response = await client.messages.create({
     model: MODEL,
-    max_tokens: 1800,
+    max_tokens: 8192,
     output_config: { effort: 'low' },
     system:
       'Help a job seeker decide how well a role aligns with their own documented career experience and goals. ' +
@@ -40,7 +40,9 @@ export const assessJobWithClaude = async (
       'Format the response as Markdown. Start with a heading stating exactly one of "Overall fit for you: ' +
       'Strong", "Overall fit for you: Moderate", or "Overall fit for you: Weak". Then use Markdown headings ' +
       'for "Where it aligns with your career" and "What to consider", with concise bullet points under each. ' +
-      'Address the job seeker directly and avoid long paragraphs.',
+      'Address the job seeker directly. Keep the whole response under 250 words, with no more than three ' +
+      'bullets per section and no more than 25 words per bullet. Finish every sentence; omit less relevant ' +
+      'details rather than cutting off a point.',
     messages: [
       {
         role: 'user',
@@ -58,6 +60,12 @@ export const assessJobWithClaude = async (
     .join('\n')
     .trim();
 
+  if (response.stop_reason === 'max_tokens') {
+    throw new Error(
+      'Claude reached the response limit before finishing the assessment. Try again; if it happens repeatedly, shorten the career document or job description.'
+    );
+  }
+
   if (!summary) {
     const blockTypes = response.content.map((block) => block.type).join(', ') || 'none';
     throw new Error(
@@ -69,5 +77,6 @@ export const assessJobWithClaude = async (
     status: 'completed',
     summary,
     jobTitle: jobPage.title,
+    jobUrl: jobPage.url,
   };
 };

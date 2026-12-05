@@ -128,6 +128,47 @@ const App = () => {
     }
   };
 
+  const handleDownloadAssessment = () => {
+    if (!assessment) {
+      return;
+    }
+    if (!assessment.jobUrl) {
+      setErrorMessage('Run a new assessment to download the job URL with the result.');
+      return;
+    }
+
+    try {
+      const jobTitle = assessment.jobTitle.replace(/[\r\n]+/g, ' ').trim();
+      const markdown = [
+        `# ${jobTitle}`,
+        '',
+        `**Job URL:** <${assessment.jobUrl}>`,
+        '',
+        assessment.summary,
+        '',
+      ].join('\n');
+      const filenameSlug = jobTitle
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '')
+        .slice(0, 80);
+      const filename = `${filenameSlug || 'job'}-assessment.md`;
+      const downloadUrl = URL.createObjectURL(
+        new Blob([markdown], { type: 'text/markdown;charset=utf-8' })
+      );
+      const anchor = document.createElement('a');
+      anchor.href = downloadUrl;
+      anchor.download = filename;
+      document.body.appendChild(anchor);
+      anchor.click();
+      anchor.remove();
+      window.setTimeout(() => URL.revokeObjectURL(downloadUrl), 1000);
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Failed to download the assessment.';
+      setErrorMessage(message);
+    }
+  };
+
   return (
     <main className="container">
       <header className="header">
@@ -205,6 +246,11 @@ const App = () => {
             )}
             <div className="assessment-summary">
               <ReactMarkdown>{assessment.summary}</ReactMarkdown>
+            </div>
+            <div className="row">
+              <button type="button" className="btn btn-small" onClick={handleDownloadAssessment}>
+                Download Markdown
+              </button>
             </div>
           </div>
         )}

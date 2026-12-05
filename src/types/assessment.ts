@@ -27,4 +27,5 @@ export interface AssessmentResult {
   status: 'completed';
   summary: string;
   jobTitle: string;
+  jobUrl: string;
 }

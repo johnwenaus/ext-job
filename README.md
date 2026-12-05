@@ -6,7 +6,7 @@ A skeleton Chrome Extension (Manifest V3, TypeScript + React + Vite) for assessi
 
 - **Upload Master Career `.md`**: Upload and persist a comprehensive career markdown file in `chrome.storage.local`.
 - **Assess Active Tab**: Extracts the job description from the most active Chrome tab using job-site description markers where available, with semantic page-content fallbacks.
-- **Job Fit Assessment**: Helps a job seeker assess how a role aligns with their own career content. Sends the full master career document and extracted job description to Claude Haiku 5.5 using the user's API key; it does not evaluate hiring suitability.
+- **Job Fit Assessment**: Helps a job seeker assess how a role aligns with their own career content. Sends the full master career document and extracted job description to Claude Haiku 5.5 using the user's API key; it does not evaluate hiring suitability. Results can be downloaded as Markdown with the job title and posting URL.
 
 The assessment sends both documents to Anthropic's API. The API key is stored locally in the extension and must not be shared or committed.
 
