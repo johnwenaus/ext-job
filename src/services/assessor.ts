@@ -40,8 +40,8 @@ export const assessJobWithClaude = async (
       'Format the response as Markdown. Start with a heading stating exactly one of "Overall fit for you: ' +
       'Strong", "Overall fit for you: Moderate", or "Overall fit for you: Weak". Then use Markdown headings ' +
       'for "Where it aligns with your career" and "What to consider", with concise bullet points under each. ' +
-      'Address the job seeker directly. Keep the whole response under 250 words, with no more than three ' +
-      'bullets per section and no more than 25 words per bullet. Finish every sentence; omit less relevant ' +
+      'Address the job seeker directly. Keep the whole response under 750 words, with up to five concise ' +
+      'bullets per section, each no more than 40 words. Finish every sentence; omit less relevant ' +
       'details rather than cutting off a point.',
     messages: [
       {
