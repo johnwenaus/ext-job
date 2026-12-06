@@ -81,5 +81,6 @@ export const assess = async (
     summary,
     jobTitle: jobPage.title,
     jobUrl: jobPage.url,
+    ...(jobPage.companyName ? { companyName: jobPage.companyName } : {}),
   };
 };

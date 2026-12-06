@@ -37,6 +37,17 @@ export const readActiveTabJobContent = async (): Promise<ExtractedJobPage> => {
         .find((element) => Boolean(element?.innerText.trim()))
         ?.innerText.trim();
 
+      const companySelectors = [
+        '[data-automation="advertiser-name"]',
+        '[data-automation="job-detail-company-name"]',
+        '[data-testid="company-name"]',
+        '[itemprop="hiringOrganization"]',
+      ];
+      const companyName = companySelectors
+        .map((selector) => document.querySelector<HTMLElement>(selector))
+        .map((element) => element?.getAttribute('content')?.trim() || element?.innerText.trim())
+        .find((name) => Boolean(name));
+
       const descriptionSelectors = [
         '[data-automation="jobAdDetails"]',
         '[itemprop="description"]',
@@ -52,6 +63,17 @@ export const readActiveTabJobContent = async (): Promise<ExtractedJobPage> => {
       const description = descriptionSelectors
         .map((selector) => document.querySelector<HTMLElement>(selector))
         .find((element) => Boolean(element?.innerText.trim()));
+      const salarySelectors = [
+        '[data-automation*="salary" i]',
+        '[data-testid*="salary" i]',
+        '[itemprop="baseSalary"]',
+        '[class*="salary" i]',
+      ];
+      const salaryText = salarySelectors
+        .flatMap((selector) => Array.from(document.querySelectorAll<HTMLElement>(selector)))
+        .map((element) => element.innerText.trim())
+        .filter(Boolean)
+        .join('\n');
       const source =
         description ??
         document.querySelector<HTMLElement>('main, [role="main"], article') ??
@@ -63,9 +85,13 @@ export const readActiveTabJobContent = async (): Promise<ExtractedJobPage> => {
         .forEach((element) => element.remove());
 
       const text = cleanedSource.innerText ?? '';
+      const content = text.replace(/\n{3,}/g, '\n\n').trim();
       return {
         title: pageTitle || document.title,
-        content: text.replace(/\n{3,}/g, '\n\n').trim(),
+        companyName,
+        content: salaryText && !content.includes(salaryText)
+          ? `${content}\nSalary details:\n${salaryText}`.replace(/\n{3,}/g, '\n\n').trim()
+          : content,
       };
     },
   });
@@ -85,11 +111,18 @@ export const readActiveTabJobContent = async (): Promise<ExtractedJobPage> => {
     'title' in extraction && typeof extraction.title === 'string' && extraction.title.trim()
       ? extraction.title.trim()
       : activeTab.title?.trim() || 'Untitled Tab';
+  const companyName =
+    'companyName' in extraction &&
+    typeof extraction.companyName === 'string' &&
+    extraction.companyName.trim()
+      ? extraction.companyName.trim()
+      : undefined;
 
   return {
     tabId: activeTab.id,
     url,
     title,
+    ...(companyName ? { companyName } : {}),
     content: extraction.content,
     extractedAt: new Date().toISOString(),
   };
