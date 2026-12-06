@@ -2,6 +2,10 @@
 
 A skeleton Chrome Extension (Manifest V3, TypeScript + React + Vite) for assessing job postings in the active Chrome tab against a user's master career Markdown (`.md`) document.
 
+## User Manual
+
+See the [User Manual](USER-MANUAL.md) for setup and usage instructions.
+
 ## Features (Skeleton)
 
 - **Upload Master Career `.md`**: Upload and persist a comprehensive career markdown file in `chrome.storage.local`.
