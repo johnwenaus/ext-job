@@ -38,9 +38,7 @@ export const estimateSeekSalaryRange = async (
       await delay(PAGE_ACTION_DELAY_MS);
       const status = await reloadJobAdAndCheckSalaryUndisclosed(jobTabId, jobUrl);
       if (status === 'unknown') {
-        throw new Error(
-          'Could not find either "Salary match" or "Salary undisclosed" on the refreshed job ad.'
-        );
+        return 'undisclosed';
       }
       if (status === 'ambiguous') {
         throw new Error(

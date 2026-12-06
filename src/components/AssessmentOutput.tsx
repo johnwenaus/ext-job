@@ -7,13 +7,11 @@ const ReactMarkdown = lazy(() => import('react-markdown'));
 interface AssessmentOutputProps {
   assessment: AssessmentResult | null;
   salaryCheck: SalaryCheck | null;
-  onDownload: () => void;
 }
 
 export const AssessmentOutput = ({
   assessment,
   salaryCheck,
-  onDownload,
 }: AssessmentOutputProps) => {
   const displayedSalaryCheck =
     salaryCheck ?? assessment?.salaryCheck ?? null;
@@ -58,17 +56,6 @@ export const AssessmentOutput = ({
           {displayedSalaryCheck
             ? getSalaryDisplay(displayedSalaryCheck)
             : 'TODO: Ask the recruiter to confirm the salary range.'}
-        </div>
-      )}
-      {assessment?.status === 'completed' && (
-        <div className="row">
-          <button
-            type="button"
-            className="btn btn-small"
-            onClick={onDownload}
-          >
-            Download Markdown
-          </button>
         </div>
       )}
     </div>

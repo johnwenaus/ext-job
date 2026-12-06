@@ -34,16 +34,17 @@ const App = () => {
         isAssessing={isAssessing}
         isCheckingSalary={isCheckingSalary}
         isExportingJobPdf={isExportingJobPdf}
+        canDownloadAssessment={assessment?.status === 'completed'}
         errorMessage={errorMessage}
         progressMessage={progressMessage}
         onAssess={() => void assessActiveJob()}
         onCheckSalary={() => void checkActiveJobSalary()}
         onExportJobPdf={() => void exportActiveJobPdf()}
+        onDownloadAssessment={downloadMarkdown}
       />
       <AssessmentOutput
         assessment={assessment}
         salaryCheck={salaryCheck}
-        onDownload={downloadMarkdown}
       />
     </main>
   );

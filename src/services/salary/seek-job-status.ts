@@ -83,7 +83,7 @@ export const reloadJobAdAndCheckSalaryUndisclosed = async (
         pageState.textLength === previousTextLength ? stableReadCount + 1 : 0;
       previousTextLength = pageState.textLength;
       if (stableReadCount >= 3) {
-        return 'unknown';
+        return 'undisclosed';
       }
     }
     await delay(500);
