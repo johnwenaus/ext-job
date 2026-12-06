@@ -53,7 +53,7 @@ export const JobActions = ({
         onClick={onExportJobPdf}
         disabled={isAssessing || isCheckingSalary || isExportingJobPdf}
       >
-        {isExportingJobPdf ? 'Preparing job ad...' : 'Export job ad'}
+        {isExportingJobPdf ? 'Preparing job ad...' : 'Download job ad'}
       </button>
       {canDownloadAssessment && (
         <button
@@ -66,8 +66,7 @@ export const JobActions = ({
       )}
     </div>
     <p className="helper-text">
-      Choose “Save as PDF” in the print dialog to download the job posting as a
-      PDF.
+      Downloads the extracted job posting as <strong>job.pdf</strong>.
     </p>
 
     {errorMessage && <div className="error-box">{errorMessage}</div>}

@@ -7,6 +7,7 @@ import type {
 } from '../types/assessment';
 import { readActiveTabJobContent } from '../utils/activeTab';
 import { downloadAssessment } from '../utils/assessmentDownload';
+import { downloadJobPdf } from '../utils/jobPdf';
 import { getClaudeApiKey } from '../utils/settings';
 import { storeGet, storeRemove, storeSet } from '../utils/storage';
 import { formatAud } from '../utils/salaryFormat';
@@ -208,10 +209,7 @@ export const useJobAssessor = () => {
     setIsExportingJobPdf(true);
     try {
       const jobPage = await readActiveTabJobContent();
-      await chrome.scripting.executeScript({
-        target: { tabId: jobPage.tabId },
-        func: () => window.print(),
-      });
+      await downloadJobPdf(jobPage);
     } catch (err) {
       setErrorMessage(
         err instanceof Error

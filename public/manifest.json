@@ -22,5 +22,5 @@
     "open_in_tab": false
   },
   "host_permissions": ["https://api.anthropic.com/*", "https://au.seek.com/*"],
-  "permissions": ["storage", "activeTab", "tabs", "scripting"]
+  "permissions": ["storage", "activeTab", "tabs", "scripting", "downloads"]
 }
