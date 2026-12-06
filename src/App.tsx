@@ -62,6 +62,7 @@ const App = () => {
   const [careerDoc, setCareerDoc] = useState<MasterCareerDocument | null>(null);
   const [isAssessing, setIsAssessing] = useState(false);
   const [isCheckingSalary, setIsCheckingSalary] = useState(false);
+  const [isExportingJobPdf, setIsExportingJobPdf] = useState(false);
   const [progressMessage, setProgressMessage] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [assessment, setAssessment] = useState<AssessmentResult | null>(null);
@@ -247,6 +248,24 @@ const App = () => {
     }
   };
 
+  const handleExportJobPdf = async () => {
+    setErrorMessage(null);
+    setIsExportingJobPdf(true);
+
+    try {
+      const jobPage = await readActiveTabJobContent();
+      await chrome.scripting.executeScript({
+        target: { tabId: jobPage.tabId },
+        func: () => window.print(),
+      });
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Failed to open the print dialog for the active job.';
+      setErrorMessage(message);
+    } finally {
+      setIsExportingJobPdf(false);
+    }
+  };
+
   const handleDownloadAssessment = () => {
     if (!assessment) {
       return;
@@ -374,7 +393,7 @@ const App = () => {
             type="button"
             className="btn btn-primary"
             onClick={handleAssess}
-            disabled={isAssessing || isCheckingSalary}
+            disabled={isAssessing || isCheckingSalary || isExportingJobPdf}
           >
             {isAssessing ? 'Assessing...' : 'Assess'}
           </button>
@@ -382,11 +401,20 @@ const App = () => {
             type="button"
             className="btn btn-primary"
             onClick={handleCheckSalary}
-            disabled={isAssessing || isCheckingSalary}
+            disabled={isAssessing || isCheckingSalary || isExportingJobPdf}
           >
             {isCheckingSalary ? 'Checking Salary...' : 'Check Salary'}
           </button>
+          <button
+            type="button"
+            className="btn btn-primary"
+            onClick={handleExportJobPdf}
+            disabled={isAssessing || isCheckingSalary || isExportingJobPdf}
+          >
+            {isExportingJobPdf ? 'Preparing PDF...' : 'Export job as PDF'}
+          </button>
         </div>
+        <p className="helper-text">Choose “Save as PDF” in the print dialog to download the job posting as a PDF.</p>
 
         {errorMessage && <div className="error-box">{errorMessage}</div>}
         {progressMessage && (
