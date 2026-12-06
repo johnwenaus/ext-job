@@ -117,10 +117,20 @@ export const readActiveTabJobContent = async (): Promise<ExtractedJobPage> => {
     extraction.companyName.trim()
       ? extraction.companyName.trim()
       : undefined;
+  let normalizedUrl = url;
+  try {
+    const parsedUrl = new URL(url);
+    const seekJobMatch = parsedUrl.pathname.match(/^\/job\/\d+(?:\/|$)/i);
+    if (parsedUrl.hostname === 'au.seek.com' && seekJobMatch) {
+      normalizedUrl = `${parsedUrl.origin}${seekJobMatch[0].replace(/\/$/, '')}`;
+    }
+  } catch {
+    // Keep the original URL if it cannot be parsed.
+  }
 
   return {
     tabId: activeTab.id,
-    url,
+    url: normalizedUrl,
     title,
     ...(companyName ? { companyName } : {}),
     content: extraction.content,

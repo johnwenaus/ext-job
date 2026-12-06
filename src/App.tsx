@@ -35,6 +35,27 @@ const getSalaryDisplay = (check: SalaryCheck): string => {
   return `Salary match began at ${formatAud(estimate.lowerBound)}, but "Salary undisclosed" was not found by ${formatAud(estimate.checkedThrough)}.`;
 };
 
+const getSalaryDownloadDisplay = (check: SalaryCheck | null): string => {
+  if (!check) {
+    return 'TODO: Ask the recruiter to confirm the salary range.';
+  }
+  if (check.status === 'found') {
+    return check.value;
+  }
+
+  const estimate = check.salaryUndisclosedEstimate;
+  if (estimate?.status === 'range-found') {
+    return `${formatAud(estimate.lowerBound)}–${formatAud(estimate.upperBound)} estimated range`;
+  }
+  if (estimate?.status === 'upper-bound-not-found') {
+    return `At least ${formatAud(estimate.lowerBound)} estimated minimum; upper bound not found by ${formatAud(estimate.checkedThrough)}`;
+  }
+  if (estimate?.status === 'lower-bound-not-found') {
+    return `Salary range could not be estimated through ${formatAud(estimate.checkedThrough)}`;
+  }
+  return 'TODO: Ask the recruiter to confirm the salary range.';
+};
+
 const App = () => {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
@@ -168,7 +189,7 @@ const App = () => {
 
       setProgressMessage('Asking Claude to compare the role with your master career content...');
       const { assess } = await import('./services/assessor');
-      const result = await assess(careerDoc, jobPage, apiKey, (summary) => {
+      const result = await assess(careerDoc, jobPage, currentSalaryCheck, apiKey, (summary) => {
         setProgressMessage('Receiving Claude’s assessment...');
         setAssessment({
           status: 'streaming',
@@ -240,11 +261,13 @@ const App = () => {
 
     try {
       const jobTitle = assessment.jobTitle.replace(/[\r\n]+/g, ' ').trim();
-      const jobId = new URL(assessment.jobUrl).pathname.match(/\/job\/(\d+)(?:\/|$)/i)?.[1];
+      const parsedJobUrl = new URL(assessment.jobUrl);
+      const jobId = parsedJobUrl.pathname.match(/\/job\/(\d+)(?:\/|$)/i)?.[1];
       if (!jobId) {
         setErrorMessage('Could not determine the SEEK job ID. Run a new assessment from the job ad.');
         return;
       }
+      const jobUrl = `${parsedJobUrl.origin}/job/${jobId}`;
 
       const sanitizeFilenamePart = (value: string): string =>
         value
@@ -260,10 +283,15 @@ const App = () => {
         return;
       }
 
+      const salaryDisplay = getSalaryDownloadDisplay(
+        assessment.salaryCheck ?? salaryCheck ?? null
+      );
       const markdown = [
         `# ${jobTitle}`,
         '',
-        `**Job URL:** <${assessment.jobUrl}>`,
+        `**Job URL:** <${jobUrl}>`,
+        '',
+        `**Salary:** ${salaryDisplay}`,
         '',
         assessment.summary,
         '',
