@@ -1,10 +1,17 @@
-import Anthropic from '@anthropic-ai/sdk';
+import { createAnthropic } from '@ai-sdk/anthropic';
+import { Output, streamText } from 'ai';
 import type {
   AssessmentResult,
   ExtractedJobPage,
   MasterCareerDocument,
   SalaryCheck,
 } from '../../types/assessment';
+import {
+  assessmentOutputSchema,
+  formatAssessment,
+  formatPartialAssessment,
+  validateAssessmentOutputLimits,
+} from './assessment-output';
 import {
   ASSESSMENT_MODEL,
   ASSESSMENT_SYSTEM_PROMPT,
@@ -17,48 +24,38 @@ export const createClaudeAssessment = async (
   apiKey: string,
   onProgress?: (summary: string) => void
 ): Promise<AssessmentResult> => {
-  const client = new Anthropic({
+  const anthropic = createAnthropic({
     apiKey,
-    dangerouslyAllowBrowser: true,
+    headers: {
+      'anthropic-dangerous-direct-browser-access': 'true',
+    },
   });
-  const stream = client.messages.stream({
-    model: ASSESSMENT_MODEL,
-    max_tokens: 8192,
-    output_config: { effort: 'low' },
+  const stream = streamText({
+    model: anthropic(ASSESSMENT_MODEL),
+    maxOutputTokens: 8192,
     system: ASSESSMENT_SYSTEM_PROMPT,
-    messages: [
-      {
-        role: 'user',
-        content: JSON.stringify({
-          masterCareerContent: careerDoc.content,
-          jobDescription: jobPage.content,
-          salaryCheck,
-        }),
-      },
-    ],
+    prompt: JSON.stringify({
+      masterCareerContent: careerDoc.content,
+      jobDescription: jobPage.content,
+      salaryCheck,
+    }),
+    output: Output.object({ schema: assessmentOutputSchema }),
   });
-  stream.on('text', (_delta, snapshot) => onProgress?.(snapshot));
-  const response = await stream.finalMessage();
 
-  const summary = response.content
-    .filter((block) => block.type === 'text')
-    .map((block) => block.text)
-    .join('\n')
-    .trim();
+  for await (const partialOutput of stream.partialOutputStream) {
+    const partialSummary = formatPartialAssessment(partialOutput);
+    if (partialSummary) onProgress?.(partialSummary);
+  }
 
-  if (response.stop_reason === 'max_tokens') {
+  if ((await stream.finishReason) === 'length') {
     throw new Error(
       'Claude reached the response limit before finishing the assessment. Try again; if it happens repeatedly, shorten the career document or job description.'
     );
   }
 
-  if (!summary) {
-    const blockTypes =
-      response.content.map((block) => block.type).join(', ') || 'none';
-    throw new Error(
-      `Claude returned no text (stop reason: ${response.stop_reason ?? 'unknown'}; response blocks: ${blockTypes}).`
-    );
-  }
+  const output = await stream.output;
+  validateAssessmentOutputLimits(output);
+  const summary = formatAssessment(output);
 
   return {
     status: 'completed',
