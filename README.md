@@ -6,6 +6,11 @@ A skeleton Chrome Extension (Manifest V3, TypeScript + React + Vite) for assessi
 
 See the [User Manual](USER-MANUAL.md) for setup and usage instructions.
 
+## Design
+
+See the [Design Document](DESIGN.md) for the architecture, workflows, UI, and
+data-handling design.
+
 ## Features (Skeleton)
 
 - **Upload Master Career `.md`**: Upload and persist a comprehensive career markdown file in `chrome.storage.local`.
