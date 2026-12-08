@@ -84,8 +84,45 @@ export const readActiveTabJobContent = async (): Promise<ExtractedJobPage> => {
         .querySelectorAll('script, style, noscript, nav, header, footer, button, form, [aria-hidden="true"]')
         .forEach((element) => element.remove());
 
-      const text = cleanedSource.innerText ?? '';
-      const content = text.replace(/\n{3,}/g, '\n\n').trim();
+      const blockTags = new Set([
+        'ADDRESS', 'ARTICLE', 'ASIDE', 'BLOCKQUOTE', 'DIV', 'DL', 'FIGURE',
+        'FOOTER', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'HEADER', 'LI',
+        'MAIN', 'NAV', 'OL', 'P', 'SECTION', 'TABLE', 'UL',
+      ]);
+      const renderMarkdown = (node: Node): string => {
+        if (node.nodeType === Node.TEXT_NODE) {
+          return node.textContent?.replace(/\u00a0/g, ' ').replace(/\s+/g, ' ') ?? '';
+        }
+        if (!(node instanceof HTMLElement)) {
+          return '';
+        }
+
+        const tag = node.tagName;
+        if (tag === 'BR') return '\n';
+        if (/^H[1-6]$/.test(tag)) {
+          const text = node.innerText?.trim() || node.textContent?.trim() || '';
+          return text ? `\n\n### ${text}\n` : '';
+        }
+        if (tag === 'LI') {
+          const text = node.innerText?.trim() || node.textContent?.trim() || '';
+          return text ? `\n- ${text.replace(/\s+/g, ' ')}` : '';
+        }
+        if (tag === 'P') {
+          const text = node.innerText?.trim() || node.textContent?.trim() || '';
+          return text ? `\n\n${text.replace(/\s+/g, ' ')}\n` : '';
+        }
+
+        const children = Array.from(node.childNodes).map(renderMarkdown).join('');
+        return blockTags.has(tag) ? `\n${children}\n` : children;
+      };
+      const text = cleanedSource.innerText?.includes('\n')
+        ? renderMarkdown(cleanedSource)
+        : cleanedSource.innerText ?? '';
+      const content = text
+        .replace(/\n[ \t]+/g, '\n')
+        .replace(/[ \t]+\n/g, '\n')
+        .replace(/\n{3,}/g, '\n\n')
+        .trim();
       return {
         title: pageTitle || document.title,
         companyName,

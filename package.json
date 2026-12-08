@@ -13,7 +13,6 @@
   "dependencies": {
     "@ai-sdk/anthropic": "^3.0.146",
     "ai": "^6.0.343",
-    "jspdf": "^4.2.1",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "react-markdown": "^10.1.0",

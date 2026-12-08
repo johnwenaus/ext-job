@@ -108,9 +108,13 @@ flowchart TD
   shape and application checks enforce the bullet and word limits before saving.
   The system prompt defines the role-fit scope.
 - **Salary:** `src/services/salary.ts` uses a local salary parser first, then
-  delegates missing-salary cases to the SEEK estimator and page helpers.
-- **Exports:** utilities in `src/utils/` produce the job-posting PDF and
-  completed-assessment Markdown download.
+  delegates missing-salary cases to the SEEK estimator and page helpers. The
+  parser checks the job header around the employment type and accepts only
+  amounts of at least 100,000; smaller amounts are treated as benefits. It also
+  applies this threshold to salary text extracted from salary-specific page
+  elements.
+- **Exports:** utilities in `src/utils/` produce the job-posting and
+  completed-assessment Markdown downloads.
 - **Data contracts:** `src/types/assessment.ts` defines the career document,
   extracted posting, salary-check, and assessment result shapes.
 
@@ -124,9 +128,10 @@ flowchart TD
 3. The extension extracts a title, optional company name, URL, salary text, and
    cleaned page content. It prefers known job-page selectors and falls back to
    the main content or page body. Restricted browser pages are rejected.
-4. The salary parser looks for salary text in the extracted content. If no salary
-   is found, the SEEK estimator may update the user's SEEK salary expectation and
-   reload the posting to infer a range.
+4. The salary parser checks the job header around the employment type and any
+   salary-specific page text. It ignores amounts below 100,000 as likely
+   benefits. If no salary is found, the SEEK estimator may update the user's
+   SEEK salary expectation and reload the posting to infer a range.
 5. The career document, extracted posting, and salary context are sent to
    Anthropic's Messages API using the user's key. The response is streamed into
    the popup.
@@ -141,8 +146,8 @@ assessment when it belongs to the same job URL.
 
 ### Export the posting
 
-The active posting is extracted and prepared for PDF download using the browser's
-print flow. The assessment export is a separate Markdown download and is
+The active posting is extracted and prepared as a Markdown download. The
+assessment export is a separate Markdown download and is
 available only after a completed result exists.
 
 ## Data and privacy boundaries

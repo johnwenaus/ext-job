@@ -7,7 +7,7 @@ import type {
 } from '../types/assessment';
 import { readActiveTabJobContent } from '../utils/activeTab';
 import { downloadAssessment } from '../utils/assessmentDownload';
-import { downloadJobPdf } from '../utils/jobPdf';
+import { downloadJobMarkdown } from '../utils/jobMarkdown';
 import { getClaudeApiKey } from '../utils/settings';
 import { storeGet, storeRemove, storeSet } from '../utils/storage';
 import { formatAud } from '../utils/salaryFormat';
@@ -204,17 +204,17 @@ export const useJobAssessor = () => {
     }
   };
 
-  const exportActiveJobPdf = async () => {
+  const exportActiveJobMarkdown = async () => {
     setErrorMessage(null);
     setIsExportingJobPdf(true);
     try {
       const jobPage = await readActiveTabJobContent();
-      await downloadJobPdf(jobPage);
+      downloadJobMarkdown(jobPage);
     } catch (err) {
       setErrorMessage(
         err instanceof Error
           ? err.message
-          : 'Failed to open the print dialog for the active job.'
+          : 'Failed to download the active job.'
       );
     } finally {
       setIsExportingJobPdf(false);
@@ -245,7 +245,7 @@ export const useJobAssessor = () => {
     clearCareer,
     assessActiveJob,
     checkActiveJobSalary,
-    exportActiveJobPdf,
+    exportActiveJobMarkdown,
     downloadMarkdown,
   };
 };

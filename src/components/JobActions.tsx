@@ -66,7 +66,7 @@ export const JobActions = ({
       )}
     </div>
     <p className="helper-text">
-      Downloads the extracted job posting as <strong>job.pdf</strong>.
+      Downloads the extracted job posting as <strong>job.md</strong>.
     </p>
 
     {errorMessage && <div className="error-box">{errorMessage}</div>}

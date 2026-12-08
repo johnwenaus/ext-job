@@ -18,7 +18,7 @@ const App = () => {
     clearCareer,
     assessActiveJob,
     checkActiveJobSalary,
-    exportActiveJobPdf,
+    exportActiveJobMarkdown,
     downloadMarkdown,
   } = useJobAssessor();
 
@@ -39,7 +39,7 @@ const App = () => {
         progressMessage={progressMessage}
         onAssess={() => void assessActiveJob()}
         onCheckSalary={() => void checkActiveJobSalary()}
-        onExportJobPdf={() => void exportActiveJobPdf()}
+        onExportJobPdf={() => void exportActiveJobMarkdown()}
         onDownloadAssessment={downloadMarkdown}
       />
       <AssessmentOutput
