@@ -168,7 +168,7 @@ extension and the request is made directly from the client; it is not a
 server-side secret. Do not commit a real key or embed one in the build output.
 
 When salary is absent, SEEK estimation interacts with the user's signed-in SEEK
-profile. It tests expectations between AUD 150,000 and AUD 300,000 in AUD 5,000
+profile. It tests expectations between AUD 140,000 and AUD 300,000 in AUD 5,000
 increments and reloads the posting to check SEEK's salary indicators. This
 changes the profile's salary expectation; users should review or reset it after
 the check. The profile tab is opened in the background and removed when the

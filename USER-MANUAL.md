@@ -16,14 +16,14 @@ The assessment and progress appear in the popup. A completed assessment can be d
 - **Assess** — extracts the active page's job details, checks for salary information, then asks Claude to compare the job with your career document.
 - **Check Salary** — finds listed salary details. If none are found, it estimates a range using SEEK's salary-match indicators.
 - **Download job ad** — saves the extracted posting as `job.md`.
-- **Download Assessment** — saves a completed result as Markdown; available after **Assess** finishes.
+- **Download Assessment** — saves a completed result as `assess.md`; available after **Assess** finishes.
 
 <details>
 <summary>Salary estimate details</summary>
 
 The salary parser checks the job header around the employment type and any salary-specific page text. It treats amounts below 100,000 as benefit information, not salary; the threshold applies to the posted amount and does not annualize hourly rates.
 
-Salary estimation requires a SEEK job ad and a signed-in SEEK profile. It opens your SEEK profile in a background tab and tests salary expectations from AUD 150,000 to AUD 300,000 in AUD 5,000 steps. Sign in to SEEK manually with Google if prompted. The estimate is based on the first “Salary match” and the first subsequent “Salary undisclosed” result; it is not a confirmed offer.
+Salary estimation requires a SEEK job ad and a signed-in SEEK profile. It opens your SEEK profile in a background tab and tests salary expectations from AUD 140,000 to AUD 300,000 in AUD 5,000 steps. Sign in to SEEK manually with Google if prompted. The estimate is based on the first “Salary match” and the first subsequent “Salary undisclosed” result; it is not a confirmed offer.
 
 **This process changes your SEEK profile's salary expectation** as it tests values. Review or reset that expectation in SEEK afterward if needed. If salary is listed on the posting, no SEEK estimation is needed.
 </details>

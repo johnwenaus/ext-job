@@ -22,21 +22,6 @@ export const downloadAssessment = (
   }
   const jobUrl = `${parsedJobUrl.origin}/job/${jobId}`;
 
-  const sanitizeFilenamePart = (value: string): string =>
-    value
-      .replace(/[\u0000-\u001f<>:"/\\|?*]/g, '')
-      .trim()
-      .replace(/[. ]+$/g, '');
-  const position = sanitizeFilenamePart(jobTitle);
-  const firstCompanyWord = sanitizeFilenamePart(
-    assessment.companyName?.trim().split(/\s+/)[0] ?? ''
-  );
-  if (!position || !firstCompanyWord) {
-    throw new Error(
-      'Could not determine the job title or company name. Run a new assessment from the job ad.'
-    );
-  }
-
   const markdown = [
     `# ${jobTitle}`,
     '',
@@ -49,7 +34,7 @@ export const downloadAssessment = (
     assessment.summary,
     '',
   ].join('\n');
-  const filename = `${jobId}-${position}-${firstCompanyWord}.md`;
+  const filename = 'assess.md';
   const downloadUrl = URL.createObjectURL(
     new Blob([markdown], { type: 'text/markdown;charset=utf-8' })
   );

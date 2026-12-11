@@ -2,7 +2,7 @@ import type { SalaryUndisclosedEstimate } from '../../types/assessment';
 import { reloadJobAdAndCheckSalaryUndisclosed } from './seek-job-status';
 import { setSeekSalaryExpectation } from './seek-salary-profile';
 
-const INITIAL_SEEK_SALARY = 150_000;
+const INITIAL_SEEK_SALARY = 140_000;
 const SALARY_INCREMENT = 5_000;
 const MAX_SEEK_SALARY = 300_000;
 const PAGE_ACTION_DELAY_MS = 2_000;
