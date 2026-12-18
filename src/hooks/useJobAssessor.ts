@@ -1,5 +1,5 @@
 import { useEffect, useState, type ChangeEvent } from 'react';
-import { checkJobSalary } from '../services/salary';
+import { checkJobSalary, isSeekJobUrl } from '../services/salary';
 import type {
   AssessmentResult,
   MasterCareerDocument,
@@ -125,14 +125,18 @@ export const useJobAssessor = () => {
         readActiveTabJobContent(),
         getClaudeApiKey(),
       ]);
-      setProgressMessage(
-        'Checking salary information before starting the assessment...'
-      );
-      const currentSalaryCheck = await checkJobSalary(jobPage, (salary) =>
-        setProgressMessage(
-          `Updating SEEK salary expectation to ${formatAud(salary)} and checking the job ad...`
-        )
-      );
+      const currentSalaryCheck = isSeekJobUrl(jobPage.url)
+        ? await (async () => {
+            setProgressMessage(
+              'Checking salary information before starting the assessment...'
+            );
+            return checkJobSalary(jobPage, (salary) =>
+              setProgressMessage(
+                `Updating SEEK salary expectation to ${formatAud(salary)} and checking the job ad...`
+              )
+            );
+          })()
+        : { jobUrl: jobPage.url, status: 'not-found' as const };
       setSalaryCheck(currentSalaryCheck);
       await storeSet(STORAGE_KEY_SALARY_CHECK, currentSalaryCheck);
 
@@ -180,11 +184,13 @@ export const useJobAssessor = () => {
     setIsCheckingSalary(true);
     try {
       const jobPage = await readActiveTabJobContent();
-      const result = await checkJobSalary(jobPage, (salary) =>
-        setProgressMessage(
-          `Updating SEEK salary expectation to ${formatAud(salary)} and checking the job ad...`
-        )
-      );
+      const result = isSeekJobUrl(jobPage.url)
+        ? await checkJobSalary(jobPage, (salary) =>
+            setProgressMessage(
+              `Updating SEEK salary expectation to ${formatAud(salary)} and checking the job ad...`
+            )
+          )
+        : { jobUrl: jobPage.url, status: 'not-found' as const };
       await storeSet(STORAGE_KEY_SALARY_CHECK, result);
       setSalaryCheck(result);
       if (assessment?.jobUrl === jobPage.url) {

@@ -4,7 +4,7 @@ import { setSeekSalaryExpectation } from './seek-salary-profile';
 
 const INITIAL_SEEK_SALARY = 140_000;
 const SALARY_INCREMENT = 5_000;
-const MAX_SEEK_SALARY = 300_000;
+const MAX_SEEK_SALARY = 210_000;
 const PAGE_ACTION_DELAY_MS = 2_000;
 
 const delay = (milliseconds: number): Promise<void> =>
@@ -15,6 +15,17 @@ export const estimateSeekSalaryRange = async (
   jobUrl: string,
   onSalaryChange?: (salary: number) => void
 ): Promise<SalaryUndisclosedEstimate> => {
+  try {
+    if (new URL(jobUrl).hostname !== 'au.seek.com') {
+      throw new Error('Salary expectation can only be updated for au.seek.com job ads.');
+    }
+  } catch (error) {
+    if (error instanceof Error && error.message === 'Salary expectation can only be updated for au.seek.com job ads.') {
+      throw error;
+    }
+    throw new Error('Salary expectation can only be updated for au.seek.com job ads.');
+  }
+
   if (typeof chrome === 'undefined' || !chrome.tabs || !chrome.scripting) {
     throw new Error(
       'Chrome extension APIs (tabs / scripting) are not available in this context.'

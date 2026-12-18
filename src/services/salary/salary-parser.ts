@@ -11,6 +11,8 @@ const NUMERIC_RANGE =
   /\b\d[\d,.]*(?:\s?[kKmM])?\s*(?:-|–|—|\bto\b)\s*\d[\d,.]*(?:\s?[kKmM])?\b/i;
 const EMPLOYMENT_TYPE =
   /\b(?:full[ -]?time|part[ -]?time|casual(?:\/vacation)?|contract(?:or)?(?:\/temp(?:orary)?)?|temporary|fixed[ -]?term|permanent)\b/i;
+const CONTRACT_OR_TEMP =
+  /\b(?:contract(?:or)?|temporary|temp)\b|\bper[ -]?day\b|\/day\b|\bdaily\b/i;
 const SALARY_DETAILS_HEADER = /^Salary details:\s*$/i;
 const MINIMUM_SALARY_AMOUNT = 100_000;
 const SALARY_METADATA_LINES = 5;
@@ -122,6 +124,10 @@ const findSalaryInLines = (lines: string[]): string | null => {
 };
 
 export const checkSalary = (content: string, jobUrl: string): SalaryCheck => {
+  if (CONTRACT_OR_TEMP.test(content)) {
+    return { jobUrl, status: 'not-found' };
+  }
+
   const lines = content
     .split(/\r?\n/)
     .map((line) => line.trim())
