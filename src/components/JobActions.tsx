@@ -3,10 +3,12 @@ interface JobActionsProps {
   isCheckingSalary: boolean;
   isExportingJobPdf: boolean;
   canDownloadAssessment: boolean;
+  checkSalaryOnAssess: boolean;
   errorMessage: string | null;
   progressMessage: string | null;
   onAssess: () => void;
   onCheckSalary: () => void;
+  onCheckSalaryOnAssessChange: (checked: boolean) => void;
   onExportJobPdf: () => void;
   onDownloadAssessment: () => void;
 }
@@ -16,10 +18,12 @@ export const JobActions = ({
   isCheckingSalary,
   isExportingJobPdf,
   canDownloadAssessment,
+  checkSalaryOnAssess,
   errorMessage,
   progressMessage,
   onAssess,
   onCheckSalary,
+  onCheckSalaryOnAssessChange,
   onExportJobPdf,
   onDownloadAssessment,
 }: JobActionsProps) => (
@@ -31,6 +35,15 @@ export const JobActions = ({
     </p>
 
     <div className="row">
+      <label className="checkbox-row">
+        <input
+          type="checkbox"
+          checked={checkSalaryOnAssess}
+          onChange={(event) => onCheckSalaryOnAssessChange(event.target.checked)}
+          disabled={isAssessing || isCheckingSalary || isExportingJobPdf}
+        />
+        <span>Check salary</span>
+      </label>
       <button
         type="button"
         className="btn btn-primary"

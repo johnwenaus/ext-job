@@ -20,6 +20,8 @@ const App = () => {
     checkActiveJobSalary,
     exportActiveJobMarkdown,
     downloadMarkdown,
+    shouldCheckSalary,
+    setShouldCheckSalary,
   } = useJobAssessor();
 
   return (
@@ -35,10 +37,12 @@ const App = () => {
         isCheckingSalary={isCheckingSalary}
         isExportingJobPdf={isExportingJobPdf}
         canDownloadAssessment={assessment?.status === 'completed'}
+        checkSalaryOnAssess={shouldCheckSalary}
         errorMessage={errorMessage}
         progressMessage={progressMessage}
         onAssess={() => void assessActiveJob()}
         onCheckSalary={() => void checkActiveJobSalary()}
+        onCheckSalaryOnAssessChange={setShouldCheckSalary}
         onExportJobPdf={() => void exportActiveJobMarkdown()}
         onDownloadAssessment={downloadMarkdown}
       />

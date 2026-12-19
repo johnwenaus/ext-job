@@ -25,6 +25,7 @@ export const useJobAssessor = () => {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [assessment, setAssessment] = useState<AssessmentResult | null>(null);
   const [salaryCheck, setSalaryCheck] = useState<SalaryCheck | null>(null);
+  const [shouldCheckSalary, setShouldCheckSalary] = useState(false);
 
   useEffect(() => {
     const loadSavedData = async () => {
@@ -125,7 +126,7 @@ export const useJobAssessor = () => {
         readActiveTabJobContent(),
         getClaudeApiKey(),
       ]);
-      const currentSalaryCheck = isSeekJobUrl(jobPage.url)
+      const currentSalaryCheck = shouldCheckSalary
         ? await (async () => {
             setProgressMessage(
               'Checking salary information before starting the assessment...'
@@ -253,5 +254,7 @@ export const useJobAssessor = () => {
     checkActiveJobSalary,
     exportActiveJobMarkdown,
     downloadMarkdown,
+    shouldCheckSalary,
+    setShouldCheckSalary,
   };
 };
